@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>SettVPN</AssemblyName>
+    <ApplicationIcon>..\..\assets\settvpn.ico</ApplicationIcon>
+    <Version>2.0.0</Version>
+    <AssemblyTitle>SettVPN</AssemblyTitle>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <SettVpnDepsDir Condition="'$(SettVpnDepsDir)' == ''">$(MSBuildThisFileDirectory)..\..\Build\deps</SettVpnDepsDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SettVpn.Domain\SettVpn.Domain.csproj" />
+    <ProjectReference Include="..\SettVpn.Application\SettVpn.Application.csproj" />
+    <ProjectReference Include="..\SettVpn.Infrastructure\SettVpn.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(SettVpnDepsDir)\v2ray.exe')">
+    <EmbeddedResource Include="$(SettVpnDepsDir)\v2ray.exe" LogicalName="v2ray.exe" />
+    <EmbeddedResource Include="$(SettVpnDepsDir)\wintun.dll" LogicalName="wintun.dll" />
+    <EmbeddedResource Include="$(SettVpnDepsDir)\geoip.bin" LogicalName="geoip.bin" />
+  </ItemGroup>
+
+</Project>
+
+

@@ -9,14 +9,32 @@ on:
 permissions:
   contents: write
 
-# Nunca roda duas publicacoes ao mesmo tempo: duas releases concorrentes escolheriam
-# a mesma proxima versao.
+# Never run two publications at once: two concurrent releases would pick the same next version.
 concurrency:
   group: settvpn-release
   cancel-in-progress: false
 
 jobs:
+  dotnet-tests:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build solution
+        run: dotnet build src/SettVpn.slnx -c Release
+
+      - name: Run tests
+        run: dotnet test src/SettVpn.Tests/SettVpn.Tests.csproj -c Release --no-build
+
   build:
+    needs: dotnet-tests
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -24,6 +42,11 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
 
       - name: Compute version
         id: ver
@@ -44,23 +67,12 @@ jobs:
           "tag=v$version" >> $env:GITHUB_OUTPUT
           Write-Host "Version: $version"
 
-      - name: Build self-contained exe
-        shell: pwsh
-        env:
-          SETTVPN_VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          .\build.ps1
-          if (-not (Test-Path SettVPN.exe)) { throw "Build failed: SettVPN.exe not found" }
-
-      - name: Parse check
+      - name: Publish single-file exe
         shell: pwsh
         run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File Tests\parse-check.ps1
-
-      - name: Unit tests
-        shell: pwsh
-        run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File Tests\unit-tests.ps1
+          .\build.ps1 -Version "${{ steps.ver.outputs.version }}"
+          if (-not (Test-Path 'dist\SettVpn-fx\SettVPN.exe')) { throw 'Build failed: SettVPN.exe not found' }
+          Copy-Item 'dist\SettVpn-fx\SettVPN.exe' 'SettVPN.exe' -Force
 
       - name: Package zip
         shell: pwsh
@@ -88,7 +100,6 @@ jobs:
           }
           $args = @('release', 'create', $tag, 'SettVPN.exe', 'SettVPN.zip',
                     '--title', "SETT VPN $tag", '--generate-notes')
-          # Tag push: a tag ja existe. Push no master: aponta a tag nova para este commit.
           if (-not (git rev-parse -q --verify "refs/tags/$tag")) { $args += @('--target', $env:GITHUB_SHA) }
           gh @args
           if ($LASTEXITCODE -ne 0) { throw "Failed to publish release $tag" }

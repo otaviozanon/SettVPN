@@ -1,0 +1,1741 @@
+﻿{
+    "parse":  [
+                  {
+                      "id":  "vless-basic",
+                      "uri":  "vless://123e4567-e89b-12d3-a456-426614174000@1.2.3.4:443?security=tls\u0026type=ws#Server BR",
+                      "expected":  {
+                                       "Port":  443,
+                                       "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                       "Host":  "1.2.3.4",
+                                       "Params":  "security=tls\u0026type=ws",
+                                       "Name":  "Server BR",
+                                       "Raw":  "vless://123e4567-e89b-12d3-a456-426614174000@1.2.3.4:443?security=tls\u0026type=ws#Server BR",
+                                       "Protocol":  "vless"
+                                   }
+                  },
+                  {
+                      "id":  "vless-encoded-name",
+                      "uri":  "vless://123e4567-e89b-12d3-a456-426614174000@1.2.3.4:443?security=tls#Server%20BR%20%F0%9F%87%A7%F0%9F%87%B7",
+                      "expected":  {
+                                       "Port":  443,
+                                       "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                       "Host":  "1.2.3.4",
+                                       "Params":  "security=tls",
+                                       "Name":  "Server BR 🇧🇷",
+                                       "Raw":  "vless://123e4567-e89b-12d3-a456-426614174000@1.2.3.4:443?security=tls#Server%20BR%20%F0%9F%87%A7%F0%9F%87%B7",
+                                       "Protocol":  "vless"
+                                   }
+                  },
+                  {
+                      "id":  "vless-invalid-uuid",
+                      "uri":  "vless://not-a-uuid@1.2.3.4:443#Bad",
+                      "expected":  null
+                  },
+                  {
+                      "id":  "vless-ipv6",
+                      "uri":  "vless://123e4567-e89b-12d3-a456-426614174000@[2001:db8::1]:443?security=tls#IPv6",
+                      "expected":  {
+                                       "Port":  443,
+                                       "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                       "Host":  "2001:db8::1",
+                                       "Params":  "security=tls",
+                                       "Name":  "IPv6",
+                                       "Raw":  "vless://123e4567-e89b-12d3-a456-426614174000@[2001:db8::1]:443?security=tls#IPv6",
+                                       "Protocol":  "vless"
+                                   }
+                  },
+                  {
+                      "id":  "vless-no-params",
+                      "uri":  "vless://123e4567-e89b-12d3-a456-426614174000@example.com:8443",
+                      "expected":  {
+                                       "Port":  8443,
+                                       "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                       "Host":  "example.com",
+                                       "Params":  "",
+                                       "Name":  "example.com",
+                                       "Raw":  "vless://123e4567-e89b-12d3-a456-426614174000@example.com:8443",
+                                       "Protocol":  "vless"
+                                   }
+                  },
+                  {
+                      "id":  "trojan-basic",
+                      "uri":  "trojan://secret@1.2.3.4:443?sni=example.com#Trojan",
+                      "expected":  {
+                                       "Password":  "secret",
+                                       "Host":  "1.2.3.4",
+                                       "Raw":  "trojan://secret@1.2.3.4:443?sni=example.com#Trojan",
+                                       "Params":  "sni=example.com",
+                                       "Name":  "Trojan",
+                                       "Port":  443,
+                                       "Protocol":  "trojan"
+                                   }
+                  },
+                  {
+                      "id":  "trojan-ipv6",
+                      "uri":  "trojan://pw@[2001:db8::2]:443#IPv6T",
+                      "expected":  {
+                                       "Password":  "pw",
+                                       "Host":  "2001:db8::2",
+                                       "Raw":  "trojan://pw@[2001:db8::2]:443#IPv6T",
+                                       "Params":  "",
+                                       "Name":  "IPv6T",
+                                       "Port":  443,
+                                       "Protocol":  "trojan"
+                                   }
+                  },
+                  {
+                      "id":  "ss-sip002-base64",
+                      "uri":  "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQxMjM=@2.3.4.5:8388#SS-Node",
+                      "expected":  {
+                                       "Method":  "aes-256-gcm",
+                                       "Name":  "SS-Node",
+                                       "Port":  8388,
+                                       "Host":  "2.3.4.5",
+                                       "Password":  "password123",
+                                       "Protocol":  "shadowsocks",
+                                       "Raw":  "ss://YWVzLTI1Ni1nY206cGFzc3dvcmQxMjM=@2.3.4.5:8388#SS-Node",
+                                       "Params":  ""
+                                   }
+                  },
+                  {
+                      "id":  "ss-sip002-base64url",
+                      "uri":  "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwYXNz@2.3.4.5:8388#SIP002",
+                      "expected":  {
+                                       "Method":  "chacha20-ietf-poly1305",
+                                       "Name":  "SIP002",
+                                       "Port":  8388,
+                                       "Host":  "2.3.4.5",
+                                       "Password":  "pass",
+                                       "Protocol":  "shadowsocks",
+                                       "Raw":  "ss://Y2hhY2hhMjAtaWV0Zi1wb2x5MTMwNTpwYXNz@2.3.4.5:8388#SIP002",
+                                       "Params":  ""
+                                   }
+                  },
+                  {
+                      "id":  "ss-legacy",
+                      "uri":  "ss://YWVzLTEyOC1nY206cHdAMi4zLjQuNjo4Mzg5#Legacy",
+                      "expected":  {
+                                       "Method":  "aes-128-gcm",
+                                       "Name":  "Legacy",
+                                       "Port":  8389,
+                                       "Host":  "2.3.4.6",
+                                       "Password":  "pw",
+                                       "Protocol":  "shadowsocks",
+                                       "Raw":  "ss://YWVzLTEyOC1nY206cHdAMi4zLjQuNjo4Mzg5#Legacy",
+                                       "Params":  ""
+                                   }
+                  },
+                  {
+                      "id":  "ss-plain",
+                      "uri":  "ss://aes-256-gcm:pw@2.3.4.7:8388#Plain",
+                      "expected":  {
+                                       "Method":  "aes-256-gcm",
+                                       "Name":  "Plain",
+                                       "Port":  8388,
+                                       "Host":  "2.3.4.7",
+                                       "Password":  "pw",
+                                       "Protocol":  "shadowsocks",
+                                       "Raw":  "ss://aes-256-gcm:pw@2.3.4.7:8388#Plain",
+                                       "Params":  ""
+                                   }
+                  },
+                  {
+                      "id":  "ss-no-name",
+                      "uri":  "ss://aes-256-gcm:pw@2.3.4.7:8388",
+                      "expected":  {
+                                       "Method":  "aes-256-gcm",
+                                       "Name":  "2.3.4.7",
+                                       "Port":  8388,
+                                       "Host":  "2.3.4.7",
+                                       "Password":  "pw",
+                                       "Protocol":  "shadowsocks",
+                                       "Raw":  "ss://aes-256-gcm:pw@2.3.4.7:8388",
+                                       "Params":  ""
+                                   }
+                  },
+                  {
+                      "id":  "ss-query-stripped",
+                      "uri":  "ss://aes-256-gcm:pw@2.3.4.8:8388?plugin=obfs-local#Q",
+                      "expected":  {
+                                       "Method":  "aes-256-gcm",
+                                       "Name":  "Q",
+                                       "Port":  8388,
+                                       "Host":  "2.3.4.8",
+                                       "Password":  "pw",
+                                       "Protocol":  "shadowsocks",
+                                       "Raw":  "ss://aes-256-gcm:pw@2.3.4.8:8388?plugin=obfs-local#Q",
+                                       "Params":  ""
+                                   }
+                  },
+                  {
+                      "id":  "ss-invalid-base64",
+                      "uri":  "ss://!!!not-base64!!!",
+                      "expected":  null
+                  },
+                  {
+                      "id":  "vmess-good",
+                      "uri":  "vmess://eyJ2IjoiMiIsInBzIjoiZ29vZCIsImFkZCI6IjEuMi4zLjQiLCJwb3J0IjoiNDQzIiwiaWQiOiIxMjNlNDU2Ny1lODliLTEyZDMtYTQ1Ni00MjY2MTQxNzQwMDAiLCJhaWQiOiIwIiwibmV0Ijoid3MiLCJ0eXBlIjoibm9uZSIsInNjeSI6ImF1dG8iLCJ0bHMiOiJ0bHMiLCJzbmkiOiJjZG4uZXhhbXBsZS5jb20iLCJob3N0IjoiY2RuLmV4YW1wbGUuY29tIiwicGF0aCI6Ii9wIiwiYWxwbiI6ImgyLGh0dHAvMS4xIiwiZnAiOiJjaHJvbWUifQ==",
+                      "expected":  {
+                                       "Security":  "auto",
+                                       "Alpn":  "h2,http/1.1",
+                                       "TLS":  "tls",
+                                       "Port":  443,
+                                       "SNI":  "cdn.example.com",
+                                       "AlterID":  0,
+                                       "Host":  "1.2.3.4",
+                                       "Type":  "none",
+                                       "Name":  "good",
+                                       "WsHost":  "cdn.example.com",
+                                       "Protocol":  "vmess",
+                                       "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                       "WsPath":  "/p",
+                                       "Raw":  "vmess://eyJ2IjoiMiIsInBzIjoiZ29vZCIsImFkZCI6IjEuMi4zLjQiLCJwb3J0IjoiNDQzIiwiaWQiOiIxMjNlNDU2Ny1lODliLTEyZDMtYTQ1Ni00MjY2MTQxNzQwMDAiLCJhaWQiOiIwIiwibmV0Ijoid3MiLCJ0eXBlIjoibm9uZSIsInNjeSI6ImF1dG8iLCJ0bHMiOiJ0bHMiLCJzbmkiOiJjZG4uZXhhbXBsZS5jb20iLCJob3N0IjoiY2RuLmV4YW1wbGUuY29tIiwicGF0aCI6Ii9wIiwiYWxwbiI6ImgyLGh0dHAvMS4xIiwiZnAiOiJjaHJvbWUifQ==",
+                                       "Fingerprint":  "chrome",
+                                       "Network":  "ws"
+                                   }
+                  },
+                  {
+                      "id":  "vmess-minimal",
+                      "uri":  "vmess://eyJ2IjoiMiIsImFkZCI6IjUuNi43LjgiLCJwb3J0IjoiNDQzIiwiaWQiOiIxMjNlNDU2Ny1lODliLTEyZDMtYTQ1Ni00MjY2MTQxNzQwMDAifQ==",
+                      "expected":  {
+                                       "Security":  "auto",
+                                       "Alpn":  "",
+                                       "TLS":  "",
+                                       "Port":  443,
+                                       "SNI":  "",
+                                       "AlterID":  0,
+                                       "Host":  "5.6.7.8",
+                                       "Type":  "none",
+                                       "Name":  "5.6.7.8",
+                                       "WsHost":  "",
+                                       "Protocol":  "vmess",
+                                       "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                       "WsPath":  "/",
+                                       "Raw":  "vmess://eyJ2IjoiMiIsImFkZCI6IjUuNi43LjgiLCJwb3J0IjoiNDQzIiwiaWQiOiIxMjNlNDU2Ny1lODliLTEyZDMtYTQ1Ni00MjY2MTQxNzQwMDAifQ==",
+                                       "Fingerprint":  "",
+                                       "Network":  "tcp"
+                                   }
+                  },
+                  {
+                      "id":  "vmess-numeric-fields",
+                      "uri":  "vmess://eyJ2IjoiMiIsInBzIjoibnVtIiwiYWRkIjoiOS45LjkuOSIsInBvcnQiOjg0NDMsImlkIjoiMTIzZTQ1NjctZTg5Yi0xMmQzLWE0NTYtNDI2NjE0MTc0MDAwIiwiYWlkIjoyLCJuZXQiOiJ0Y3AiLCJ0eXBlIjoibm9uZSIsInNjeSI6ImFlcy0xMjgtZ2NtIn0=",
+                      "expected":  {
+                                       "Security":  "aes-128-gcm",
+                                       "Alpn":  "",
+                                       "TLS":  "",
+                                       "Port":  8443,
+                                       "SNI":  "",
+                                       "AlterID":  2,
+                                       "Host":  "9.9.9.9",
+                                       "Type":  "none",
+                                       "Name":  "num",
+                                       "WsHost":  "",
+                                       "Protocol":  "vmess",
+                                       "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                       "WsPath":  "/",
+                                       "Raw":  "vmess://eyJ2IjoiMiIsInBzIjoibnVtIiwiYWRkIjoiOS45LjkuOSIsInBvcnQiOjg0NDMsImlkIjoiMTIzZTQ1NjctZTg5Yi0xMmQzLWE0NTYtNDI2NjE0MTc0MDAwIiwiYWlkIjoyLCJuZXQiOiJ0Y3AiLCJ0eXBlIjoibm9uZSIsInNjeSI6ImFlcy0xMjgtZ2NtIn0=",
+                                       "Fingerprint":  "",
+                                       "Network":  "tcp"
+                                   }
+                  },
+                  {
+                      "id":  "vmess-invalid-uuid",
+                      "uri":  "vmess://eyJ2IjoiMiIsInBzIjoiYmFkIiwiYWRkIjoiMS4yLjMuNCIsInBvcnQiOiI0NDMiLCJpZCI6Im5vdC1hLXV1aWQiLCJhaWQiOiIwIiwibmV0IjoidGNwIiwidHlwZSI6Im5vbmUiLCJzY3kiOiJhdXRvIn0=",
+                      "expected":  null
+                  },
+                  {
+                      "id":  "vmess-invalid-base64",
+                      "uri":  "vmess://!!!not-base64!!!",
+                      "expected":  null
+                  },
+                  {
+                      "id":  "unknown-scheme",
+                      "uri":  "http://example.com",
+                      "expected":  null
+                  }
+              ],
+    "stream":  [
+                   {
+                       "id":  "default",
+                       "params":  {
+
+                                  },
+                       "expected":  {
+                                        "security":  "none",
+                                        "network":  "tcp"
+                                    }
+                   },
+                   {
+                       "id":  "tls",
+                       "params":  {
+                                      "fp":  "chrome",
+                                      "security":  "tls",
+                                      "alpn":  "h2,http/1.1",
+                                      "sni":  "example.com"
+                                  },
+                       "expected":  {
+                                        "security":  "tls",
+                                        "tlsSettings":  {
+                                                            "fingerprint":  "chrome",
+                                                            "serverName":  "example.com",
+                                                            "alpn":  [
+                                                                         "h2",
+                                                                         "http/1.1"
+                                                                     ]
+                                                        },
+                                        "network":  "tcp"
+                                    }
+                   },
+                   {
+                       "id":  "tls-host-fallback",
+                       "params":  {
+                                      "host":  "fallback.example.com",
+                                      "security":  "tls"
+                                  },
+                       "expected":  {
+                                        "security":  "tls",
+                                        "tlsSettings":  {
+                                                            "serverName":  "fallback.example.com"
+                                                        },
+                                        "network":  "tcp"
+                                    }
+                   },
+                   {
+                       "id":  "reality",
+                       "params":  {
+                                      "sni":  "x",
+                                      "security":  "reality",
+                                      "sid":  "z",
+                                      "spx":  "/",
+                                      "pbk":  "y",
+                                      "fp":  "chrome"
+                                  },
+                       "expected":  {
+                                        "realitySettings":  {
+                                                                "fingerprint":  "chrome",
+                                                                "serverName":  "x",
+                                                                "publicKey":  "y",
+                                                                "spiderX":  "/",
+                                                                "shortId":  "z"
+                                                            },
+                                        "security":  "reality",
+                                        "network":  "tcp"
+                                    }
+                   },
+                   {
+                       "id":  "tcp-http-header",
+                       "params":  {
+                                      "host":  "h",
+                                      "path":  "/x",
+                                      "headerType":  "http",
+                                      "type":  "tcp"
+                                  },
+                       "expected":  {
+                                        "security":  "none",
+                                        "tcpSettings":  {
+                                                            "header":  {
+                                                                           "type":  "http",
+                                                                           "request":  {
+                                                                                           "headers":  {
+                                                                                                           "Host":  [
+                                                                                                                        "h"
+                                                                                                                    ]
+                                                                                                       },
+                                                                                           "path":  [
+                                                                                                        "/x"
+                                                                                                    ]
+                                                                                       }
+                                                                       }
+                                                        },
+                                        "network":  "tcp"
+                                    }
+                   },
+                   {
+                       "id":  "ws",
+                       "params":  {
+                                      "host":  "h",
+                                      "path":  "/x",
+                                      "type":  "ws"
+                                  },
+                       "expected":  {
+                                        "security":  "none",
+                                        "wsSettings":  {
+                                                           "headers":  {
+                                                                           "Host":  "h"
+                                                                       },
+                                                           "path":  "/x"
+                                                       },
+                                        "network":  "ws"
+                                    }
+                   },
+                   {
+                       "id":  "grpc",
+                       "params":  {
+                                      "type":  "grpc",
+                                      "serviceName":  "svc"
+                                  },
+                       "expected":  {
+                                        "security":  "none",
+                                        "network":  "grpc",
+                                        "grpcSettings":  {
+                                                             "serviceName":  "svc"
+                                                         }
+                                    }
+                   },
+                   {
+                       "id":  "xhttp",
+                       "params":  {
+                                      "host":  "h",
+                                      "path":  "/",
+                                      "mode":  "auto",
+                                      "type":  "xhttp"
+                                  },
+                       "expected":  {
+                                        "xhttpSettings":  {
+                                                              "host":  "h",
+                                                              "path":  "/",
+                                                              "mode":  "auto"
+                                                          },
+                                        "security":  "none",
+                                        "network":  "xhttp"
+                                    }
+                   }
+               ],
+    "split":  [
+                  {
+                      "id":  "mixed-no-local",
+                      "lines":  [
+                                    "netflix.com",
+                                    "1.2.3.4",
+                                    "192.168.50.0/24",
+                                    "geoip:cn",
+                                    "# ignorar",
+                                    ""
+                                ],
+                      "noLocal":  true,
+                      "expected":  [
+                                       {
+                                           "domain":  [
+                                                          "netflix.com"
+                                                      ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       },
+                                       {
+                                           "ip":  [
+                                                      "1.2.3.4",
+                                                      "192.168.50.0/24",
+                                                      "geoip:cn"
+                                                  ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       }
+                                   ]
+                  },
+                  {
+                      "id":  "local-only",
+                      "lines":  [
+
+                                ],
+                      "noLocal":  false,
+                      "expected":  [
+                                       {
+                                           "ip":  [
+                                                      "10.0.0.0/8",
+                                                      "172.16.0.0/12",
+                                                      "192.168.0.0/16",
+                                                      "169.254.0.0/16",
+                                                      "127.0.0.0/8",
+                                                      "100.64.0.0/10",
+                                                      "fc00::/7",
+                                                      "fe80::/10",
+                                                      "::1/128"
+                                                  ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       }
+                                   ]
+                  },
+                  {
+                      "id":  "domain-and-ip",
+                      "lines":  [
+                                    "a.com",
+                                    "8.8.8.8"
+                                ],
+                      "noLocal":  true,
+                      "expected":  [
+                                       {
+                                           "domain":  [
+                                                          "a.com"
+                                                      ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       },
+                                       {
+                                           "ip":  [
+                                                      "8.8.8.8"
+                                                  ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       }
+                                   ]
+                  },
+                  {
+                      "id":  "uppercase-domain",
+                      "lines":  [
+                                    "NETFLIX.COM"
+                                ],
+                      "noLocal":  false,
+                      "expected":  [
+                                       {
+                                           "domain":  [
+                                                          "netflix.com"
+                                                      ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       },
+                                       {
+                                           "ip":  [
+                                                      "10.0.0.0/8",
+                                                      "172.16.0.0/12",
+                                                      "192.168.0.0/16",
+                                                      "169.254.0.0/16",
+                                                      "127.0.0.0/8",
+                                                      "100.64.0.0/10",
+                                                      "fc00::/7",
+                                                      "fe80::/10",
+                                                      "::1/128"
+                                                  ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       }
+                                   ]
+                  },
+                  {
+                      "id":  "prefixed-rules",
+                      "lines":  [
+                                    "domain:example.com",
+                                    "full:foo",
+                                    "geosite:cn",
+                                    "regexp:^x",
+                                    "keyword:ads",
+                                    "ext:geoip.dat:cn"
+                                ],
+                      "noLocal":  true,
+                      "expected":  [
+                                       {
+                                           "domain":  [
+                                                          "domain:example.com",
+                                                          "full:foo",
+                                                          "geosite:cn",
+                                                          "regexp:^x",
+                                                          "keyword:ads"
+                                                      ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       },
+                                       {
+                                           "ip":  [
+                                                      "ext:geoip.dat:cn"
+                                                  ],
+                                           "outboundTag":  "direct",
+                                           "type":  "field"
+                                       }
+                                   ]
+                  }
+              ],
+    "generate":  [
+                     {
+                         "id":  "vless-basic",
+                         "config":  {
+                                        "Name":  "test",
+                                        "Params":  "",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vless",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "none",
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000",
+                                                                                                                                    "encryption":  "none"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "vless-flow",
+                         "config":  {
+                                        "Name":  "flow",
+                                        "Params":  "flow=xtls-rprx-vision\u0026packetEncoding=xudp\u0026encryption=none\u0026security=tls\u0026sni=x.com\u0026alpn=h2,http/1.1\u0026fp=chrome",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vless",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "tls",
+                                                                                                      "tlsSettings":  {
+                                                                                                                          "fingerprint":  "chrome",
+                                                                                                                          "serverName":  "x.com",
+                                                                                                                          "alpn":  [
+                                                                                                                                       "h2",
+                                                                                                                                       "http/1.1"
+                                                                                                                                   ]
+                                                                                                                      },
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "flow":  "xtls-rprx-vision",
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000",
+                                                                                                                                    "encryption":  "none"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ],
+                                                                                                "packetEncoding":  "xudp"
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "vless-ws-tls",
+                         "config":  {
+                                        "Name":  "ws",
+                                        "Params":  "type=ws\u0026security=tls\u0026path=/p\u0026host=cdn.example.com\u0026sni=cdn.example.com",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vless",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "tls",
+                                                                                                      "tlsSettings":  {
+                                                                                                                          "serverName":  "cdn.example.com"
+                                                                                                                      },
+                                                                                                      "network":  "ws",
+                                                                                                      "wsSettings":  {
+                                                                                                                         "headers":  {
+                                                                                                                                         "Host":  "cdn.example.com"
+                                                                                                                                     },
+                                                                                                                         "path":  "/p"
+                                                                                                                     }
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000",
+                                                                                                                                    "encryption":  "none"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "vless-reality",
+                         "config":  {
+                                        "Name":  "reality",
+                                        "Params":  "security=reality\u0026sni=x.com\u0026pbk=pub\u0026sid=abcd\u0026fp=chrome\u0026spx=/",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vless",
+                                                                               "streamSettings":  {
+                                                                                                      "realitySettings":  {
+                                                                                                                              "fingerprint":  "chrome",
+                                                                                                                              "serverName":  "x.com",
+                                                                                                                              "publicKey":  "pub",
+                                                                                                                              "spiderX":  "/",
+                                                                                                                              "shortId":  "abcd"
+                                                                                                                          },
+                                                                                                      "security":  "reality",
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000",
+                                                                                                                                    "encryption":  "none"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "vless-tun-split",
+                         "config":  {
+                                        "Name":  "tun",
+                                        "Params":  "",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  true,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+                                                            "netflix.com",
+                                                            "1.2.3.4",
+                                                            "192.168.50.0/24",
+                                                            "geoip:cn",
+                                                            "# ignorar",
+                                                            ""
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "routing":  {
+                                                                         "rules":  [
+                                                                                       {
+                                                                                           "domain":  [
+                                                                                                          "netflix.com"
+                                                                                                      ],
+                                                                                           "outboundTag":  "direct",
+                                                                                           "type":  "field"
+                                                                                       },
+                                                                                       {
+                                                                                           "ip":  [
+                                                                                                      "10.0.0.0/8",
+                                                                                                      "172.16.0.0/12",
+                                                                                                      "192.168.0.0/16",
+                                                                                                      "169.254.0.0/16",
+                                                                                                      "127.0.0.0/8",
+                                                                                                      "100.64.0.0/10",
+                                                                                                      "fc00::/7",
+                                                                                                      "fe80::/10",
+                                                                                                      "::1/128",
+                                                                                                      "1.2.3.4",
+                                                                                                      "192.168.50.0/24",
+                                                                                                      "geoip:cn"
+                                                                                                  ],
+                                                                                           "outboundTag":  "direct",
+                                                                                           "type":  "field"
+                                                                                       }
+                                                                                   ]
+                                                                     },
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vless",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "none",
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000",
+                                                                                                                                    "encryption":  "none"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           },
+                                                                           {
+                                                                               "protocol":  "freedom",
+                                                                               "tag":  "direct"
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "protocol":  "tun",
+                                                                              "tag":  "tun-in",
+                                                                              "settings":  {
+                                                                                               "dns":  [
+                                                                                                           "1.1.1.1",
+                                                                                                           "8.8.8.8"
+                                                                                                       ],
+                                                                                               "mtu":  1500,
+                                                                                               "autoOutboundsInterface":  "auto",
+                                                                                               "autoSystemRoutingTable":  [
+                                                                                                                              "0.0.0.0/0",
+                                                                                                                              "::/0"
+                                                                                                                          ],
+                                                                                               "gateway":  [
+                                                                                                               "10.0.0.1/16",
+                                                                                                               "fc00::1/64"
+                                                                                                           ]
+                                                                                           }
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "vless-tcp-http-header",
+                         "config":  {
+                                        "Name":  "http-header",
+                                        "Params":  "type=tcp\u0026headerType=http\u0026path=/x\u0026host=h",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vless",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "none",
+                                                                                                      "tcpSettings":  {
+                                                                                                                          "header":  {
+                                                                                                                                         "type":  "http",
+                                                                                                                                         "request":  {
+                                                                                                                                                         "headers":  {
+                                                                                                                                                                         "Host":  [
+                                                                                                                                                                                      "h"
+                                                                                                                                                                                  ]
+                                                                                                                                                                     },
+                                                                                                                                                         "path":  [
+                                                                                                                                                                      "/x"
+                                                                                                                                                                  ]
+                                                                                                                                                     }
+                                                                                                                                     }
+                                                                                                                      },
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000",
+                                                                                                                                    "encryption":  "none"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "trojan-default",
+                         "config":  {
+                                        "Name":  "t",
+                                        "Params":  "",
+                                        "Password":  "pw",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "Protocol":  "trojan"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "trojan",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "tls",
+                                                                                                      "tlsSettings":  {
+                                                                                                                          "serverName":  "1.2.3.4"
+                                                                                                                      },
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "servers":  [
+                                                                                                                {
+                                                                                                                    "port":  443,
+                                                                                                                    "password":  "pw",
+                                                                                                                    "address":  "1.2.3.4"
+                                                                                                                }
+                                                                                                            ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "trojan-reality",
+                         "config":  {
+                                        "Name":  "tr",
+                                        "Params":  "security=reality\u0026sni=x.com\u0026pbk=pub\u0026sid=abcd",
+                                        "Password":  "pw",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "Protocol":  "trojan"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "trojan",
+                                                                               "streamSettings":  {
+                                                                                                      "realitySettings":  {
+                                                                                                                              "serverName":  "x.com",
+                                                                                                                              "publicKey":  "pub",
+                                                                                                                              "shortId":  "abcd"
+                                                                                                                          },
+                                                                                                      "security":  "reality",
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "servers":  [
+                                                                                                                {
+                                                                                                                    "port":  443,
+                                                                                                                    "password":  "pw",
+                                                                                                                    "address":  "1.2.3.4"
+                                                                                                                }
+                                                                                                            ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "ss-ok",
+                         "config":  {
+                                        "Name":  "s",
+                                        "Method":  "aes-256-gcm",
+                                        "Params":  "",
+                                        "Password":  "p",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  8388,
+                                        "Protocol":  "shadowsocks"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "shadowsocks",
+                                                                               "settings":  {
+                                                                                                "servers":  [
+                                                                                                                {
+                                                                                                                    "port":  8388,
+                                                                                                                    "method":  "aes-256-gcm",
+                                                                                                                    "password":  "p",
+                                                                                                                    "address":  "1.2.3.4"
+                                                                                                                }
+                                                                                                            ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "ss-unknown-method",
+                         "config":  {
+                                        "Name":  "s",
+                                        "Method":  "unknown",
+                                        "Params":  "",
+                                        "Password":  "p",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  8388,
+                                        "Protocol":  "shadowsocks"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  false,
+                                          "config":  null
+                                      }
+                     },
+                     {
+                         "id":  "ss-ws-rejected",
+                         "config":  {
+                                        "Name":  "s",
+                                        "Method":  "aes-256-gcm",
+                                        "Params":  "type=ws",
+                                        "Password":  "p",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  8388,
+                                        "Protocol":  "shadowsocks"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  false,
+                                          "config":  null
+                                      }
+                     },
+                     {
+                         "id":  "vmess-ws-tls",
+                         "config":  {
+                                        "Name":  "v",
+                                        "SNI":  "cdn.example.com",
+                                        "AlterID":  0,
+                                        "Security":  "auto",
+                                        "Network":  "ws",
+                                        "WsPath":  "/p",
+                                        "TLS":  "tls",
+                                        "Host":  "1.2.3.4",
+                                        "WsHost":  "cdn.example.com",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vmess"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vmess",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "tls",
+                                                                                                      "tlsSettings":  {
+                                                                                                                          "serverName":  "cdn.example.com"
+                                                                                                                      },
+                                                                                                      "network":  "ws",
+                                                                                                      "wsSettings":  {
+                                                                                                                         "headers":  {
+                                                                                                                                         "Host":  "cdn.example.com"
+                                                                                                                                     },
+                                                                                                                         "path":  "/p"
+                                                                                                                     }
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "alterId":  0,
+                                                                                                                                    "security":  "auto",
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "vmess-tcp",
+                         "config":  {
+                                        "Name":  "v",
+                                        "AlterID":  2,
+                                        "Security":  "auto",
+                                        "Network":  "tcp",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vmess"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vmess",
+                                                                               "streamSettings":  {
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "alterId":  2,
+                                                                                                                                    "security":  "auto",
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "vmess-grpc-rejected",
+                         "config":  {
+                                        "Name":  "v",
+                                        "AlterID":  0,
+                                        "Security":  "auto",
+                                        "Network":  "grpc",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vmess"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  false,
+                                          "config":  null
+                                      }
+                     },
+                     {
+                         "id":  "vless-xhttp-rejected",
+                         "config":  {
+                                        "Name":  "x",
+                                        "Params":  "type=xhttp",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10808,
+                                         "httpPort":  10809,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  false,
+                                          "config":  null
+                                      }
+                     },
+                     {
+                         "id":  "api-stats-custom-ports",
+                         "config":  {
+                                        "Name":  "stats",
+                                        "Params":  "",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  10818,
+                                         "httpPort":  10819,
+                                         "apiPort":  10099,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "api":  {
+                                                                     "services":  [
+                                                                                      "StatsService"
+                                                                                  ],
+                                                                     "tag":  "api"
+                                                                 },
+                                                         "stats":  {
+
+                                                                   },
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10818,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10819,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10099,
+                                                                              "protocol":  "dokodemo-door",
+                                                                              "settings":  {
+                                                                                               "address":  "127.0.0.1"
+                                                                                           },
+                                                                              "tag":  "api",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "policy":  {
+                                                                        "system":  {
+                                                                                       "statsInboundDownlink":  true,
+                                                                                       "statsInboundUplink":  true
+                                                                                   }
+                                                                    },
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 },
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vless",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "none",
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000",
+                                                                                                                                    "encryption":  "none"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "routing":  {
+                                                                         "rules":  [
+                                                                                       {
+                                                                                           "inboundTag":  [
+                                                                                                              "api"
+                                                                                                          ],
+                                                                                           "outboundTag":  "api",
+                                                                                           "type":  "field"
+                                                                                       }
+                                                                                   ]
+                                                                     }
+                                                     }
+                                      }
+                     },
+                     {
+                         "id":  "default-ports",
+                         "config":  {
+                                        "Name":  "defaults",
+                                        "Params":  "",
+                                        "Host":  "1.2.3.4",
+                                        "Port":  443,
+                                        "UUID":  "123e4567-e89b-12d3-a456-426614174000",
+                                        "Protocol":  "vless"
+                                    },
+                         "options":  {
+                                         "tun":  false,
+                                         "socksPort":  0,
+                                         "httpPort":  0,
+                                         "apiPort":  0,
+                                         "splitLines":  [
+
+                                                        ]
+                                     },
+                         "expected":  {
+                                          "ok":  true,
+                                          "config":  {
+                                                         "outbounds":  [
+                                                                           {
+                                                                               "protocol":  "vless",
+                                                                               "streamSettings":  {
+                                                                                                      "security":  "none",
+                                                                                                      "network":  "tcp"
+                                                                                                  },
+                                                                               "settings":  {
+                                                                                                "vnext":  [
+                                                                                                              {
+                                                                                                                  "port":  443,
+                                                                                                                  "users":  [
+                                                                                                                                {
+                                                                                                                                    "id":  "123e4567-e89b-12d3-a456-426614174000",
+                                                                                                                                    "encryption":  "none"
+                                                                                                                                }
+                                                                                                                            ],
+                                                                                                                  "address":  "1.2.3.4"
+                                                                                                              }
+                                                                                                          ]
+                                                                                            }
+                                                                           }
+                                                                       ],
+                                                         "inbounds":  [
+                                                                          {
+                                                                              "port":  10808,
+                                                                              "protocol":  "socks",
+                                                                              "settings":  {
+                                                                                               "auth":  "noauth",
+                                                                                               "udp":  true
+                                                                                           },
+                                                                              "tag":  "socks-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          },
+                                                                          {
+                                                                              "port":  10809,
+                                                                              "protocol":  "http",
+                                                                              "settings":  {
+
+                                                                                           },
+                                                                              "tag":  "http-in",
+                                                                              "listen":  "127.0.0.1"
+                                                                          }
+                                                                      ],
+                                                         "log":  {
+                                                                     "error":  "xray.log",
+                                                                     "loglevel":  "warning"
+                                                                 }
+                                                     }
+                                      }
+                     }
+                 ]
+}

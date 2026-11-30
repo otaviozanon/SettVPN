@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="SettVpn.App/SettVpn.App.csproj" />
+  <Project Path="SettVpn.Application/SettVpn.Application.csproj" />
+  <Project Path="SettVpn.Domain/SettVpn.Domain.csproj" />
+  <Project Path="SettVpn.Infrastructure/SettVpn.Infrastructure.csproj" />
+  <Project Path="SettVpn.Protocols/SettVpn.Protocols.csproj" />
+  <Project Path="SettVpn.Tests/SettVpn.Tests.csproj" />
+  <Project Path="SettVpn.Ui/SettVpn.Ui.csproj" />
+  <Project Path="SettVpn.Xray/SettVpn.Xray.csproj" />
+</Solution>

@@ -1,5 +1,10 @@
 # Build artifacts
 /SettVPN.exe
 /Build/icon.ico
+/Build/deps/
 /SettVPN.zip
 /dist/
+
+# .NET
+/src/**/bin/
+/src/**/obj/
