@@ -8,3 +8,6 @@
 # .NET
 /src/**/bin/
 /src/**/obj/
+
+# Internal migration docs
+/docs/
