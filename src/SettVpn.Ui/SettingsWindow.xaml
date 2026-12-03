@@ -64,7 +64,7 @@
             <TextBlock Text="System proxy" Foreground="#EDEDEF" FontSize="12" VerticalAlignment="Center"/>
             <Button x:Name="btnInfoProxy" Style="{StaticResource Info}" ToolTip="Details"/>
           </StackPanel>
-          <TextBlock x:Name="lblPorts" Text="SOCKS5 :10808  Â·  HTTP :10809" Foreground="#8A8A94" FontSize="10" Margin="0,1,0,0"/>
+          <TextBlock x:Name="lblPorts" Text="SOCKS5 :10808  ·  HTTP :10809" Foreground="#8A8A94" FontSize="10" Margin="0,1,0,0"/>
         </StackPanel>
         <Button x:Name="btnProxy" AutomationProperties.Name="System proxy" Grid.Column="1" Content="OFF" Style="{StaticResource SettingToggle}"/>
       </Grid>

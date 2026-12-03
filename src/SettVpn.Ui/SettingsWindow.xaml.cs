@@ -143,7 +143,7 @@ public partial class SettingsWindow
             : T("no rules - TUN mode only");
 
         var portuguese = _viewModel.Translator.Language == "pt";
-        btnLanguage.Content = portuguese ? "PORTUGUÃŠS" : "ENGLISH";
+        btnLanguage.Content = portuguese ? "PORTUGUÊS" : "ENGLISH";
         btnLanguage.Foreground = portuguese ? Gold : TextBrush;
     }
 
