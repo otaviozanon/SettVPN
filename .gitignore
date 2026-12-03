@@ -1,6 +1,7 @@
 # Build artifacts
 /SettVPN.exe
 /Build/deps/
+/Build/icon.ico
 /SettVPN.zip
 /dist/
 
