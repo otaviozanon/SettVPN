@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using SettVpn.Domain.Servers;
 using SettVpn.Infrastructure.Configuration;
+using SettVpn.Infrastructure.Startup;
 using SettVpn.Infrastructure.Windows.Firewall;
 using SettVpn.Infrastructure.Xray;
 using SettVpn.Xray;
@@ -39,6 +41,8 @@ public sealed class TunSupervisor : IDisposable
     private static readonly string SupervisorLogPath = Path.Combine(Root, "supervisor.log");
     private static readonly string XrayPidPath = Path.Combine(Root, "xray.pid");
     private static readonly string ConsoleLogPath = Path.Combine(Root, "xray-console.log");
+    private static readonly string ProtectedConfigPath = Path.Combine(AppPaths.ProtectedBinDirectory, "config.json");
+    private static readonly string RoutesPath = Path.Combine(AppPaths.ProtectedBinDirectory, "routes.txt");
 
     private Process? _process;
 
@@ -251,7 +255,7 @@ public sealed class TunSupervisor : IDisposable
     {
         try
         {
-            var dirty = File.Exists(XrayPidPath) || new KillSwitchService().IsActive;
+            var dirty = File.Exists(XrayPidPath) || File.Exists(RoutesPath) || new KillSwitchService().IsActive;
 
             if (File.Exists(StatePath))
             {
@@ -312,7 +316,7 @@ public sealed class TunSupervisor : IDisposable
                 try
                 {
                     using var xray = Process.GetProcessById(xrayPid);
-                    if (!xray.HasExited)
+                    if (!xray.HasExited && xray.ProcessName.Equals("v2ray", StringComparison.OrdinalIgnoreCase))
                     {
                         xray.Kill(entireProcessTree: true);
                         xray.WaitForExit(3000);
@@ -328,6 +332,8 @@ public sealed class TunSupervisor : IDisposable
         {
             // Best-effort.
         }
+
+        RemoveProxyRoutes(_ => { });
 
         try
         {
@@ -394,6 +400,28 @@ public sealed class TunSupervisor : IDisposable
                 return 2;
             }
 
+            if (!IsValidRequest(request, requestPath))
+            {
+                Log("error: request paths outside the tun folder - refusing to start");
+                return 2;
+            }
+
+            var configJson = File.ReadAllText(request.ConfigPath);
+            if (!IsValidConfig(configJson, request.LogPath))
+            {
+                Log("error: config log paths are not allowed - refusing to start");
+                return 2;
+            }
+
+            var xrayPath = EnvironmentInitializer.InitializeProtected();
+            if (xrayPath is null)
+            {
+                Log("error: failed to prepare protected xray binaries");
+                return 3;
+            }
+
+            File.WriteAllText(ProtectedConfigPath, configJson);
+
             Delete(request.StopFile);
             Delete(request.ReadyFile);
             Delete(request.KillSwitchStatusFile);
@@ -401,13 +429,13 @@ public sealed class TunSupervisor : IDisposable
 
             var xrayStart = new ProcessStartInfo
             {
-                FileName = request.XrayPath,
-                Arguments = $"run -c \"{request.ConfigPath}\"",
+                FileName = xrayPath,
+                Arguments = $"run -c \"{ProtectedConfigPath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
-                WorkingDirectory = Path.GetDirectoryName(request.XrayPath) ?? string.Empty,
+                WorkingDirectory = AppPaths.ProtectedBinDirectory,
             };
 
             var logLock = new object();
@@ -454,7 +482,7 @@ public sealed class TunSupervisor : IDisposable
             }
             else
             {
-                EnsureTunRouting(tunAdapter, Log);
+                EnsureTunRouting(tunAdapter, configJson, Log);
             }
 
             var killSwitch = new KillSwitchService();
@@ -472,7 +500,7 @@ public sealed class TunSupervisor : IDisposable
                             .Select(nic => nic.Id)
                             .ToArray();
 
-                        applied = killSwitch.Enable(request.XrayPath, ids);
+                        applied = killSwitch.Enable(xrayPath, ids);
                         File.WriteAllText(request.KillSwitchStatusFile, applied ? "ok" : "fail");
                         Log(applied ? "kill switch active" : "kill switch failed");
                     }
@@ -497,11 +525,14 @@ public sealed class TunSupervisor : IDisposable
 
                 Thread.Sleep(200);
 
+                RemoveProxyRoutes(Log);
+
                 if (applied || killSwitch.IsActive)
                 {
                     killSwitch.Restore();
                 }
 
+                Delete(ProtectedConfigPath);
                 Delete(request.ReadyFile);
                 Delete(request.KillSwitchStatusFile);
                 Delete(request.StopFile);
@@ -544,7 +575,7 @@ public sealed class TunSupervisor : IDisposable
     /// 26200 (autoSystemRoutingTable is ignored). Assign the address and default route
     /// ourselves; autoOutboundsInterface still keeps xray's own sockets off the TUN.
     /// </summary>
-    private static void EnsureTunRouting(NetworkInterface adapter, Action<string> log)
+    private static void EnsureTunRouting(NetworkInterface adapter, string configJson, Action<string> log)
     {
         try
         {
@@ -553,7 +584,7 @@ public sealed class TunSupervisor : IDisposable
             var physical = FindPhysicalDefaultRoute(tunIndex);
             if (physical is not null)
             {
-                ExcludeProxyServers(physical.Value.Gateway, physical.Value.Index, log);
+                ExcludeProxyServers(physical.Value.Gateway, physical.Value.Index, configJson, log);
             }
 
             var hasRealIpv4 = properties.UnicastAddresses.Any(address =>
@@ -618,11 +649,10 @@ public sealed class TunSupervisor : IDisposable
     }
 
     /// <summary>Keep xray's own connection to the proxy server outside the TUN.</summary>
-    private static void ExcludeProxyServers(string gateway, int physicalIndex, Action<string> log)
+    private static void ExcludeProxyServers(string gateway, int physicalIndex, string json, Action<string> log)
     {
         try
         {
-            var json = File.ReadAllText(ConfigPath);
             using var document = System.Text.Json.JsonDocument.Parse(json);
             var addresses = new List<string>();
 
@@ -653,6 +683,7 @@ public sealed class TunSupervisor : IDisposable
                 }
             }
 
+            var routes = new List<string>();
             foreach (var host in addresses.Where(host => host.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 System.Net.IPAddress[] resolved;
@@ -666,10 +697,17 @@ public sealed class TunSupervisor : IDisposable
                     catch (Exception) { continue; }
                 }
 
-                foreach (var ip in resolved.Where(ip => ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork))
-                {
-                    Run("route.exe", $"add {ip} mask 255.255.255.255 {gateway} if {physicalIndex} metric 1");
-                }
+                routes.AddRange(resolved
+                    .Where(ip => ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                    .Select(ip => $"{ip} {gateway}"));
+            }
+
+            routes = routes.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            File.WriteAllLines(RoutesPath, routes);
+
+            foreach (var (ip, routeGateway) in ParseRouteLines(routes))
+            {
+                Run("route.exe", $"add {ip} mask 255.255.255.255 {routeGateway} if {physicalIndex} metric 1");
             }
 
             log($"proxy server routes: {addresses.Count}");
@@ -677,6 +715,129 @@ public sealed class TunSupervisor : IDisposable
         catch (Exception ex)
         {
             log($"proxy server route failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>Deletes the host routes added by <see cref="ExcludeProxyServers"/> (also after a crash).</summary>
+    private static void RemoveProxyRoutes(Action<string> log)
+    {
+        try
+        {
+            if (!File.Exists(RoutesPath))
+            {
+                return;
+            }
+
+            var routes = ParseRouteLines(File.ReadAllLines(RoutesPath));
+            foreach (var (ip, gateway) in routes)
+            {
+                Run("route.exe", $"delete {ip} mask 255.255.255.255 {gateway}");
+            }
+
+            Delete(RoutesPath);
+            log($"proxy server routes removed: {routes.Count}");
+        }
+        catch (Exception ex)
+        {
+            log($"proxy server route cleanup failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>Parses "ip gateway" lines; only literal IPv4 pairs are accepted.</summary>
+    public static IReadOnlyList<(string Ip, string Gateway)> ParseRouteLines(IEnumerable<string> lines)
+    {
+        var result = new List<(string Ip, string Gateway)>();
+        foreach (var line in lines)
+        {
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 2
+                && System.Net.IPAddress.TryParse(parts[0], out var ip)
+                && ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+                && System.Net.IPAddress.TryParse(parts[1], out var gateway)
+                && gateway.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+            {
+                result.Add((ip.ToString(), gateway.ToString()));
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>All request paths must sit in the request folder under the names the UI writes.</summary>
+    public static bool IsValidRequest(TunSupervisorRequest request, string requestPath)
+    {
+        try
+        {
+            var root = Path.GetDirectoryName(Path.GetFullPath(requestPath));
+            if (string.IsNullOrEmpty(root))
+            {
+                return false;
+            }
+
+            bool Expected(string? path, string expected) =>
+                !string.IsNullOrEmpty(path)
+                && string.Equals(
+                    Path.GetFullPath(path),
+                    Path.Combine(root, Path.GetFileName(expected)),
+                    StringComparison.OrdinalIgnoreCase);
+
+            return Expected(request.ConfigPath, ConfigPath)
+                && Expected(request.LogPath, XrayLogPath)
+                && Expected(request.StopFile, StopPath)
+                && Expected(request.ReadyFile, ReadyPath)
+                && Expected(request.KillSwitchStatusFile, KillSwitchPath);
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>xray runs as admin: its log files may only point at the expected log (or be disabled).</summary>
+    public static bool IsValidConfig(string configJson, string expectedLogPath)
+    {
+        try
+        {
+            if (JsonNode.Parse(configJson) is not JsonObject root)
+            {
+                return false;
+            }
+
+            if (root["log"] is not JsonObject log)
+            {
+                return root["log"] is null;
+            }
+
+            foreach (var key in new[] { "access", "error" })
+            {
+                var node = log[key];
+                if (node is null)
+                {
+                    continue;
+                }
+
+                var value = node.GetValueKind() == JsonValueKind.String ? node.GetValue<string>() : null;
+                if (value is null)
+                {
+                    return false;
+                }
+
+                if (value.Length == 0 || value.Equals("none", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (!string.Equals(Path.GetFullPath(value), Path.GetFullPath(expectedLogPath), StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

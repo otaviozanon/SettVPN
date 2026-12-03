@@ -23,43 +23,43 @@
 
 ## Features
 
-| | |
-| :--- | :--- |
-| **Auto refresh** | list loads and is stability-tested on launch |
-| **Two latency columns** | real tunnel latency (HTTP 204 via SOCKS) and TCP handshake, side by side |
-| **Live list only** | dead servers never make it to the list |
-| **English / Português** | switchable in Settings, remembered |
-| **Start options** | minimized to tray and/or start with Windows (scheduled task) |
-| **System proxy** | enabled/disabled around the connection, previous settings restored |
-| **TUN mode** | routes everything (Discord voice, games) through a Wintun adapter |
-| **Kill switch** | firewall blocks all outbound except the tunnel — TUN mode |
-| **Split tunneling** | domains and IPs/CIDRs that bypass the VPN — TUN mode |
-| **Traffic stats** | live upload/download counters from Xray's stats API |
-| **Offline GeoIP** | country labels from an embedded DB-IP database |
-| **Updater** | checks GitHub Releases on boot, verifies size + SHA-256, swaps the exe |
+|                         |                                                                                   |
+| :---------------------- | :-------------------------------------------------------------------------------- |
+| **Auto refresh**        | list loads and is stability-tested on launch                                      |
+| **Two latency columns** | real tunnel latency (HTTP 204 via SOCKS) and TCP handshake, side by side          |
+| **Live list only**      | dead servers never make it to the list                                            |
+| **English / Português** | switchable in Settings, remembered                                                |
+| **Start options**       | minimized to tray and/or start with Windows (scheduled task)                      |
+| **System proxy**        | enabled/disabled around the connection, previous settings restored                |
+| **TUN mode**            | routes everything (Discord voice, games) through a Wintun adapter                 |
+| **Kill switch**         | firewall blocks all outbound except the tunnel — TUN mode                         |
+| **Split tunneling**     | domains and IPs/CIDRs that bypass the VPN — TUN mode                              |
+| **Traffic stats**       | live upload/download counters from Xray's stats API                               |
+| **Offline GeoIP**       | country labels from an embedded DB-IP database                                    |
+| **Updater**             | checks GitHub Releases on boot, verifies size + SHA-256 (required), swaps the exe |
 
 ## Proxy vs TUN
 
-| | System proxy | TUN mode |
-| :--- | :--- | :--- |
-| **Covers** | apps that respect the Windows proxy (browsers, Discord text) | everything — TCP + UDP |
-| **Discord voice** | ❌ | ✅ |
-| **Kill switch / split tunneling** | ❌ | ✅ |
-| **Ports** | HTTP `10809`, SOCKS5 `10808` | virtual adapter |
-| **Admin** | no | yes (UAC per connect) |
+|                                   | System proxy                                                 | TUN mode               |
+| :-------------------------------- | :----------------------------------------------------------- | :--------------------- |
+| **Covers**                        | apps that respect the Windows proxy (browsers, Discord text) | everything — TCP + UDP |
+| **Discord voice**                 | ❌                                                           | ✅                     |
+| **Kill switch / split tunneling** | ❌                                                           | ✅                     |
+| **Ports**                         | HTTP `10809`, SOCKS5 `10808`                                 | virtual adapter        |
+| **Admin**                         | no                                                           | yes (UAC per connect)  |
 
 They are mutually exclusive. SOCKS5 stays available at `127.0.0.1:10808` for apps configured manually.
 
-In TUN mode the supervisor assigns `10.0.0.1/16`, installs the IPv4 default route, sends DNS to `1.1.1.1`/`8.8.8.8` through the tunnel and keeps the proxy server reachable outside the TUN. IPv6 is not routed by the app; with the kill switch on it stays blocked (no leak).
+In TUN mode the supervisor assigns `10.0.0.1/16`, installs the IPv4 default route, sends DNS to `1.1.1.1`/`8.8.8.8` through the tunnel and keeps the proxy server reachable outside the TUN (host routes removed on disconnect). The elevated supervisor runs Xray from an admin-only copy in `%ProgramFiles%\SettVPN\tun-bin`. IPv6 is not routed by the app; with the kill switch on it stays blocked (no leak).
 
 ## Supported protocols
 
-| Protocol | Transports |
-| :--- | :--- |
-| VLESS | tcp, ws · none / tls / reality |
-| Trojan | tcp, ws · tls |
-| VMess | tcp, ws · none / tls |
-| Shadowsocks | tcp (SIP002 and legacy links) |
+| Protocol    | Transports                     |
+| :---------- | :----------------------------- |
+| VLESS       | tcp, ws · none / tls / reality |
+| Trojan      | tcp, ws · tls                  |
+| VMess       | tcp, ws · none / tls           |
+| Shadowsocks | tcp (SIP002 and legacy links)  |
 
 `grpc` and `xhttp` transports are filtered out (unsupported/unstable). Links with port `0` or above `65535` are rejected.
 
@@ -82,27 +82,6 @@ The original PowerShell implementation is kept in [`Legacy/`](Legacy/README.md) 
 5. TUN and kill switch run in a hidden elevated supervisor; if the UI dies, the supervisor restores the firewall and stops Xray.
 
 Data lives in `%LOCALAPPDATA%\SettVPN` (Xray, wintun, geoip, logs, TUN state); settings in `%APPDATA%\SettVPN\settings.json`.
-
-## Build
-
-```powershell
-# framework-dependent single file (needs .NET 10 Desktop Runtime)
-.\build.ps1
-
-# self-contained single file
-.\build.ps1 -Flavor self-contained
-
-# explicit version
-.\build.ps1 -Version 2.0.1
-```
-
-`build.ps1` downloads and verifies Xray/wintun/DB-IP into `Build/deps`, then publishes to `dist\SettVpn-fx` or `dist\SettVpn-sc`. Requires the .NET 10 SDK.
-
-Tests:
-
-```powershell
-dotnet test src/SettVpn.slnx -c Release
-```
 
 ## Notes
 

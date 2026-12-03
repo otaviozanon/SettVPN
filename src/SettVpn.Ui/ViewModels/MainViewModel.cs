@@ -48,7 +48,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _useKillSwitch;
     private readonly List<ServerRow> _allRows = [];
     private string _filterText = string.Empty;
-    private string _sortMode = "Ping";
     private bool _sortDescending;
     private double _progressValue;
     private string _progressText = string.Empty;
@@ -207,18 +206,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         set
         {
             if (Set(ref _filterText, value))
-            {
-                ApplyFilter();
-            }
-        }
-    }
-
-    public string SortMode
-    {
-        get => _sortMode;
-        set
-        {
-            if (Set(ref _sortMode, value))
             {
                 ApplyFilter();
             }
@@ -611,12 +598,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 string.Equals(row.Country, _selectedCountry, StringComparison.OrdinalIgnoreCase));
         }
 
-        query = _sortMode switch
-        {
-            "Country" => query.OrderBy(row => row.Country).ThenBy(row => row.Ping),
-            "Name" => query.OrderBy(row => row.Name, StringComparer.OrdinalIgnoreCase),
-            _ => query.OrderBy(row => row.Ping),
-        };
+        query = query.OrderBy(row => row.Ping);
 
         if (_sortDescending)
         {

@@ -79,7 +79,9 @@ public sealed class AppSettingsStore
                 Language = settings.Language,
             };
 
-            File.WriteAllText(_path, JsonSerializer.Serialize(dto, WriteOptions));
+            var temp = _path + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(dto, WriteOptions));
+            File.Move(temp, _path, overwrite: true);
             return true;
         }
         catch (Exception)

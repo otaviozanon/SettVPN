@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace SettVpn.Infrastructure.Updates;
 
@@ -9,6 +10,8 @@ public sealed record UpdateInfo(string Version, string DownloadUrl, long Size, s
 public sealed class UpdateService
 {
     private const string LatestReleaseUrl = "https://api.github.com/repos/otaviozanon/SettVPN/releases/latest";
+
+    private static readonly Regex Sha256Pattern = new(@"^[0-9a-f]{64}\z", RegexOptions.CultureInvariant);
 
     private readonly HttpClient _http;
 
@@ -57,9 +60,10 @@ public sealed class UpdateService
 
         var size = asset?["size"]?.GetValue<long>() ?? 0;
         var digest = asset?["digest"]?.GetValue<string>() ?? string.Empty;
-        var sha256 = digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)
+        var candidate = digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)
             ? digest["sha256:".Length..].ToLowerInvariant()
             : string.Empty;
+        var sha256 = Sha256Pattern.IsMatch(candidate) ? candidate : string.Empty;
 
         return new UpdateInfo(tag, url, size, sha256);
     }

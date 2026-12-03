@@ -69,6 +69,14 @@ public partial class UpdateWindow
         lblStatus.Text = "Downloading...";
         pbDownload.IsIndeterminate = true;
 
+        if (_info.Sha256.Length == 0)
+        {
+            _viewModel.Log("Update blocked: release publishes no valid SHA-256 digest", StatusLevel.Error);
+            lblStatus.Text = "Update failed: release has no valid SHA-256 digest";
+            pbDownload.IsIndeterminate = false;
+            return;
+        }
+
         var directory = Path.Combine(Path.GetTempPath(), "SettVPN");
         Directory.CreateDirectory(directory);
         var newExe = Path.Combine(directory, $"SettVPN_v{_info.Version}.exe");
@@ -95,22 +103,13 @@ public partial class UpdateWindow
                     throw new InvalidOperationException($"incomplete download ({length} / {_info.Size} bytes)");
                 }
 
-                if (_info.Sha256.Length > 0)
+                var actual = await ComputeSha256Async(newExe);
+                if (!actual.Equals(_info.Sha256, StringComparison.OrdinalIgnoreCase))
                 {
-                    var actual = await ComputeSha256Async(newExe);
-                    if (!actual.Equals(_info.Sha256, StringComparison.OrdinalIgnoreCase))
-                    {
-                        throw new InvalidOperationException("SHA-256 mismatch");
-                    }
+                    throw new InvalidOperationException("SHA-256 mismatch");
+                }
 
-                    _viewModel.Log("Update: SHA-256 verified", StatusLevel.Ok);
-                }
-                else
-                {
-                    _viewModel.Log(
-                        "Update: release publishes no SHA-256 digest - integrity check unavailable",
-                        StatusLevel.Warn);
-                }
+                _viewModel.Log("Update: SHA-256 verified", StatusLevel.Ok);
 
                 var fileVersion = FileVersionInfo.GetVersionInfo(newExe).ProductVersion ?? string.Empty;
                 var match = Regex.Match(fileVersion, @"^\d+\.\d+\.\d+");

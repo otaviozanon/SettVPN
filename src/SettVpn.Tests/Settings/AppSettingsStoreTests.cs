@@ -43,6 +43,17 @@ public sealed class AppSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void Save_overwrites_existing_file_without_leaving_temp()
+    {
+        var store = new AppSettingsStore(_path);
+        Assert.True(store.Save(new AppSettings { Language = "en" }));
+        Assert.True(store.Save(new AppSettings { Language = "pt" }));
+
+        Assert.Equal("pt", store.Load().Language);
+        Assert.False(File.Exists(_path + ".tmp"));
+    }
+
+    [Fact]
     public void Reads_keys_case_insensitively()
     {
         Directory.CreateDirectory(_directory);

@@ -3,13 +3,13 @@ name: Build and release
 on:
   push:
     branches: [master]
-    tags: ['v*']
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
-# Never run two publications at once: two concurrent releases would pick the same next version.
+# Never run two publications at once: two concurrent runs would pick the same next version.
 concurrency:
   group: settvpn-release
   cancel-in-progress: false
@@ -19,12 +19,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Build solution
         run: dotnet build src/SettVpn.slnx -c Release
@@ -34,19 +34,20 @@ jobs:
 
   build:
     needs: dotnet-tests
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           fetch-tags: true
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Compute version
         id: ver
@@ -56,21 +57,38 @@ jobs:
             $version = $env:GITHUB_REF_NAME -replace '^v', ''
           }
           else {
-            $last = (git describe --tags --abbrev=0 --match 'v*') 2>$null
-            if (-not $last) { $version = '1.0.0' }
+            # Reuse a tag already pointing at this commit so a branch run and a tag run of
+            # the same push do not publish two different versions.
+            $atHead = git tag --list 'v*' --points-at $env:GITHUB_SHA --sort=-v:refname |
+              Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } |
+              Select-Object -First 1
+            if ($atHead) {
+              $version = $atHead -replace '^v', ''
+            }
             else {
-              $p = ($last -replace '^v', '').Split('.')
-              $version = '{0}.{1}.{2}' -f [int]$p[0], [int]$p[1], ([int]$p[2] + 1)
+              # Bump from the highest version, not the nearest tag, so a release from an
+              # older branch can never publish a version lower than the current one.
+              $latest = git tag --list 'v*' --sort=-v:refname |
+                Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } |
+                Select-Object -First 1
+              if (-not $latest) { $version = '1.0.0' }
+              else {
+                $p = ($latest -replace '^v', '').Split('.')
+                $version = '{0}.{1}.{2}' -f [int]$p[0], [int]$p[1], ([int]$p[2] + 1)
+              }
             }
           }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid release version '$version' (expected X.Y.Z)" }
           "version=$version" >> $env:GITHUB_OUTPUT
           "tag=v$version" >> $env:GITHUB_OUTPUT
           Write-Host "Version: $version"
 
       - name: Publish single-file exe
         shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          .\build.ps1 -Version "${{ steps.ver.outputs.version }}"
+          .\build.ps1 -Version $env:VERSION
           if (-not (Test-Path 'dist\SettVpn-fx\SettVPN.exe')) { throw 'Build failed: SettVPN.exe not found' }
           Copy-Item 'dist\SettVpn-fx\SettVPN.exe' 'SettVPN.exe' -Force
 
@@ -78,28 +96,43 @@ jobs:
         shell: pwsh
         run: |
           Compress-Archive -Path SettVPN.exe -DestinationPath SettVPN.zip -Force
+          'SettVPN.exe', 'SettVPN.zip' | ForEach-Object {
+            '{0}  {1}' -f (Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant(), $_
+          } | Set-Content -Path SHA256SUMS.txt -Encoding ascii
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SettVPN-${{ steps.ver.outputs.version }}
           path: |
             SettVPN.exe
             SettVPN.zip
+            SHA256SUMS.txt
 
       - name: Publish release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          $tag = "${{ steps.ver.outputs.tag }}"
+          $tag = $env:TAG
           gh release view $tag --json tagName 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) {
-            Write-Host "Release $tag already exists - nothing to publish"
+            # An existing release (re-run, or one created by hand) still gets the fresh assets.
+            $tagSha = git rev-list -n 1 $tag
+            if ($tagSha -ne $env:GITHUB_SHA) { throw "Tag $tag is at $tagSha, not $env:GITHUB_SHA" }
+            gh release upload $tag SettVPN.exe SettVPN.zip SHA256SUMS.txt --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Failed to upload assets to release $tag" }
+            Write-Host "Release $tag already existed - assets replaced"
             exit 0
           }
-          $args = @('release', 'create', $tag, 'SettVPN.exe', 'SettVPN.zip',
+          $args = @('release', 'create', $tag, 'SettVPN.exe', 'SettVPN.zip', 'SHA256SUMS.txt',
                     '--title', "SETT VPN $tag", '--generate-notes')
-          if (-not (git rev-parse -q --verify "refs/tags/$tag")) { $args += @('--target', $env:GITHUB_SHA) }
+          if (-not (git rev-parse -q --verify "refs/tags/$tag")) {
+            $args += @('--target', $env:GITHUB_SHA)
+          }
+          elseif ((git rev-list -n 1 $tag) -ne $env:GITHUB_SHA) {
+            throw "Tag $tag already exists at another commit"
+          }
           gh @args
           if ($LASTEXITCODE -ne 0) { throw "Failed to publish release $tag" }

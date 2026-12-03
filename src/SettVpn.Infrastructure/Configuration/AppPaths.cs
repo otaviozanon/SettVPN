@@ -28,4 +28,12 @@ public static class AppPaths
     public static string GeoIpFile => Path.Combine(DataDirectory, "geoip.bin");
 
     public static string SplitDirectFile => Path.Combine(DataDirectory, "split-direct.txt");
+
+    /// <summary>Admin-only folder (inherits the Program Files ACL) for binaries run by the elevated TUN supervisor.</summary>
+    public static string ProtectedBinDirectory => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+        FolderName,
+        "tun-bin");
+
+    public static string ProtectedXrayExecutable => Path.Combine(ProtectedBinDirectory, "v2ray.exe");
 }
