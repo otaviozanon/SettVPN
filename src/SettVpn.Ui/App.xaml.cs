@@ -199,7 +199,7 @@ public partial class App : System.Windows.Application
         _tray = new Forms.NotifyIcon
         {
             Text = "SETT VPN",
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = LoadTrayIcon(),
             Visible = true,
         };
 
@@ -211,6 +211,21 @@ public partial class App : System.Windows.Application
         menu.Items.Add("Exit", null, (_, _) => Dispatcher.Invoke(ExitApplication));
         _tray.ContextMenuStrip = menu;
         _tray.DoubleClick += (_, _) => Dispatcher.Invoke(ShowMainWindow);
+    }
+
+    /// <summary>Uses the exe icon so the tray matches the taskbar and Explorer.</summary>
+    private static System.Drawing.Icon LoadTrayIcon()
+    {
+        try
+        {
+            return Environment.ProcessPath is { } exe
+                ? System.Drawing.Icon.ExtractAssociatedIcon(exe) ?? System.Drawing.SystemIcons.Application
+                : System.Drawing.SystemIcons.Application;
+        }
+        catch (Exception)
+        {
+            return System.Drawing.SystemIcons.Application;
+        }
     }
 
     private void UpdateTrayState()
